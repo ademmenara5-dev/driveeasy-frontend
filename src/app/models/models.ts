@@ -46,7 +46,9 @@ export interface EligibiliteInfo {
 export interface Location {
   id: number;
   clientId: number;
+  clientNom?: string;
   vehiculeId: number;
+  vehiculeNom?: string;
   dateDebut: string;
   dateFinPrevue: string;
   dateRetourEffectif?: string;

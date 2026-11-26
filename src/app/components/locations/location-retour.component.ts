@@ -46,7 +46,7 @@ import { LocationEnrichie } from '../../models/models';
           </div>
           <div class="col-sm-6">
             <span class="text-muted small d-block">Tarif Journalier :</span>
-            <span>{{ locationInfo.location.prixJournalierApplique }} €/jour</span>
+            <span>{{ locationInfo.location.prixJournalierApplique }} DT/jour</span>
           </div>
         </div>
 
@@ -123,16 +123,16 @@ import { LocationEnrichie } from '../../models/models';
             <tr>
               <td>Location de base</td>
               <td class="text-end">Du {{ locationInfo.location.dateDebut }} au {{ locationInfo.location.dateFinPrevue }}</td>
-              <td class="text-end">{{ locationInfo.location.montantTotal }} €</td>
+              <td class="text-end">{{ locationInfo.location.montantTotal }} DT</td>
             </tr>
             <tr *ngIf="lateDays > 0">
               <td class="text-danger fw-bold">Pénalité de retard (1.5 × tarif journalier)</td>
               <td class="text-end text-danger">{{ lateDays }} jour(s) de retard</td>
-              <td class="text-end text-danger fw-bold">+ {{ estimatedPenalty }} €</td>
+              <td class="text-end text-danger fw-bold">+ {{ estimatedPenalty }} DT</td>
             </tr>
             <tr class="table-light fs-5 fw-bold">
               <td colspan="2" class="text-end">Total Final :</td>
-              <td class="text-end text-primary">{{ finalTotal }} €</td>
+              <td class="text-end text-primary">{{ finalTotal }} DT</td>
             </tr>
           </tbody>
         </table>

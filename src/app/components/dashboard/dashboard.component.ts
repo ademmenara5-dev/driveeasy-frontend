@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -73,12 +73,12 @@ import { Statistiques, Vehicule } from '../../models/models';
           <div class="card p-3 border-start border-4 border-success">
             <div class="d-flex align-items-center">
               <div class="bg-success-subtle text-success p-3 rounded-circle me-3">
-                <i class="bi bi-currency-euro fs-4"></i>
+                <i class="bi bi-cash-stack fs-4"></i>
               </div>
               <div>
                 <span class="text-muted small fw-medium">Chiffre d'Affaires</span>
-                <h3 class="fw-bold mb-0 text-dark">{{ stats?.chiffreAffairesTotal || 0 | currency:'EUR':'symbol':'1.2-2' }}</h3>
-                <small class="text-muted">Mois en cours : {{ stats?.chiffreAffairesMois || 0 | currency:'EUR':'symbol':'1.2-2' }}</small>
+                <h3 class="fw-bold mb-0 text-dark">{{ (stats?.chiffreAffairesTotal || 0) | number:'1.2-2' }} DT</h3>
+                <small class="text-muted">Mois en cours : {{ (stats?.chiffreAffairesMois || 0) | number:'1.2-2' }} DT</small>
               </div>
             </div>
           </div>
@@ -187,7 +187,7 @@ export class DashboardComponent implements OnInit {
   vehiculesLoues = 0;
   vehiculesMaintenance = 0;
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadData();
@@ -195,8 +195,11 @@ export class DashboardComponent implements OnInit {
 
   loadData(): void {
     this.api.getStatistiques().subscribe({
-      next: (res) => this.stats = res,
-      error: (err) => console.error(err)
+      next: (res) => {
+        this.stats = res;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('[Dashboard] Error stats:', err)
     });
 
     this.api.getVehicules().subscribe({
@@ -205,8 +208,9 @@ export class DashboardComponent implements OnInit {
         this.vehiculesDispo = list.filter(v => v.statut === 'DISPONIBLE').length;
         this.vehiculesLoues = list.filter(v => v.statut === 'LOUE').length;
         this.vehiculesMaintenance = list.filter(v => v.statut === 'MAINTENANCE').length;
+        this.cdr.detectChanges();
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error('[Dashboard] Error vehicules:', err)
     });
   }
 }

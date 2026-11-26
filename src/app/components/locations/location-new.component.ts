@@ -108,7 +108,7 @@ import { Client, EligibiliteInfo, SimulationResult, Vehicule } from '../../model
                  (click)="selectedVehiculeId = v.id" style="cursor: pointer;">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <h6 class="fw-bold mb-0">{{ v.marque }} {{ v.modele }} ({{ v.annee }})</h6>
-                <span class="badge bg-primary fs-6">{{ v.prixJournalier }} €/j</span>
+                <span class="badge bg-primary fs-6">{{ v.prixJournalier }} DT/j</span>
               </div>
               <small class="text-muted d-block">{{ v.carburant }} | {{ v.boite }} | {{ v.kilometrage | number }} km</small>
               <span class="badge bg-light text-dark border align-self-start mt-2">{{ v.immatriculation }}</span>
@@ -144,11 +144,11 @@ import { Client, EligibiliteInfo, SimulationResult, Vehicule } from '../../model
             </div>
             <div class="col-sm-6">
               <span class="text-muted small">Prix journalier de base :</span>
-              <strong class="d-block">{{ simulation.prixJournalier }} € / jour</strong>
+              <strong class="d-block">{{ simulation.prixJournalier }} DT / jour</strong>
             </div>
             <div class="col-sm-6">
               <span class="text-muted small">Montant Brut :</span>
-              <strong class="d-block">{{ simulation.montantBrut }} €</strong>
+              <strong class="d-block">{{ simulation.montantBrut }} DT</strong>
             </div>
             <div class="col-sm-6">
               <span class="text-muted small">Catégorie Client :</span>
@@ -156,11 +156,11 @@ import { Client, EligibiliteInfo, SimulationResult, Vehicule } from '../../model
             </div>
             <div class="col-sm-6" *ngIf="simulation.montantRemise > 0">
               <span class="text-muted small">Montant de la Remise :</span>
-              <strong class="d-block text-success">- {{ simulation.montantRemise }} €</strong>
+              <strong class="d-block text-success">- {{ simulation.montantRemise }} DT</strong>
             </div>
             <div class="col-sm-12 pt-3 border-top mt-2">
               <span class="text-muted small">Montant Total à Payer :</span>
-              <h3 class="fw-bold text-primary mb-0">{{ simulation.montantTotal }} €</h3>
+              <h3 class="fw-bold text-primary mb-0">{{ simulation.montantTotal }} DT</h3>
             </div>
           </div>
         </div>

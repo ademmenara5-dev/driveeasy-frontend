@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
-import { Location } from '../../models/models';
+import { Location, Client, Vehicule } from '../../models/models';
 
 @Component({
   selector: 'app-locations-list',
@@ -60,8 +60,12 @@ import { Location } from '../../models/models';
               <tr *ngFor="let l of filteredLocations">
                 <td><span class="fw-bold">#{{ l.id }}</span></td>
                 <td>
-                  <div><i class="bi bi-person me-1 text-primary"></i> Client ID : <strong>{{ l.clientId }}</strong></div>
-                  <small class="text-muted"><i class="bi bi-car-front me-1"></i> Véhicule ID : <strong>{{ l.vehiculeId }}</strong></small>
+                  <div class="fw-semibold text-dark">
+                    <i class="bi bi-person-fill me-1 text-primary"></i> {{ l.clientNom || getClientName(l.clientId) }}
+                  </div>
+                  <small class="text-muted">
+                    <i class="bi bi-car-front-fill me-1 text-secondary"></i> {{ l.vehiculeNom || getVehiculeName(l.vehiculeId) }}
+                  </small>
                 </td>
                 <td>
                   <div>Du <strong>{{ l.dateDebut }}</strong> au <strong>{{ l.dateFinPrevue }}</strong></div>
@@ -70,12 +74,12 @@ import { Location } from '../../models/models';
                   </small>
                 </td>
                 <td>
-                  <div class="fw-bold text-dark">{{ l.montantTotal }} €</div>
-                  <small class="text-muted">{{ l.prixJournalierApplique }} €/jour</small>
+                  <div class="fw-bold text-dark">{{ l.montantTotal }} DT</div>
+                  <small class="text-muted">{{ l.prixJournalierApplique }} DT/jour</small>
                 </td>
                 <td>
                   <span *ngIf="l.penalite > 0" class="badge bg-danger">
-                    +{{ l.penalite }} € retard
+                    +{{ l.penalite }} DT retard
                   </span>
                   <span *ngIf="l.penalite <= 0" class="text-muted">-</span>
                 </td>
@@ -126,10 +130,40 @@ export class LocationsListComponent implements OnInit {
   filteredLocations: Location[] = [];
   selectedStatut = '';
 
-  constructor(private api: ApiService) {}
+  clientsMap = new Map<number, string>();
+  vehiculesMap = new Map<number, string>();
+
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
+    this.loadMetadata();
     this.loadLocations();
+  }
+
+  loadMetadata(): void {
+    this.api.getClients().subscribe({
+      next: (clients) => {
+        clients.forEach(c => this.clientsMap.set(c.id, `${c.prenom} ${c.nom}`));
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
+
+    this.api.getVehicules().subscribe({
+      next: (vehicules) => {
+        vehicules.forEach(v => this.vehiculesMap.set(v.id, `${v.marque} ${v.modele} (${v.immatriculation})`));
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
+  }
+
+  getClientName(id: number): string {
+    return this.clientsMap.get(id) || `Client #${id}`;
+  }
+
+  getVehiculeName(id: number): string {
+    return this.vehiculesMap.get(id) || `Véhicule #${id}`;
   }
 
   loadLocations(): void {
@@ -137,6 +171,7 @@ export class LocationsListComponent implements OnInit {
       next: (list) => {
         this.locations = list;
         this.applyFilters();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
     });
@@ -150,13 +185,17 @@ export class LocationsListComponent implements OnInit {
 
   resetFilters(): void {
     this.selectedStatut = '';
-    this.applyFilters();
+    this.loadMetadata();
+    this.loadLocations();
   }
 
   demarrer(id: number): void {
     if (confirm('Confirmer le départ de cette location ? Le véhicule passera au statut LOUÉ.')) {
       this.api.demarrerLocation(id).subscribe({
-        next: () => this.loadLocations(),
+        next: () => {
+          this.loadLocations();
+          alert('Départ enregistré avec succès ! Le véhicule est passé au statut LOUÉ.');
+        },
         error: (err) => alert('Erreur : ' + (err.error?.message || err.message))
       });
     }
@@ -165,7 +204,10 @@ export class LocationsListComponent implements OnInit {
   annuler(id: number): void {
     if (confirm('Voulez-vous vraiment annuler cette location ?')) {
       this.api.annulerLocation(id).subscribe({
-        next: () => this.loadLocations(),
+        next: () => {
+          this.loadLocations();
+          alert('Location annulée avec succès.');
+        },
         error: (err) => alert('Erreur : ' + (err.error?.message || err.message))
       });
     }

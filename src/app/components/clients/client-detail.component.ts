@@ -130,8 +130,8 @@ import { Client, EligibiliteInfo, Location } from '../../models/models';
               <tr *ngFor="let l of locations">
                 <td class="fw-bold">#{{ l.id }}</td>
                 <td>Du {{ l.dateDebut }} au {{ l.dateFinPrevue }}</td>
-                <td class="fw-bold text-primary">{{ l.montantTotal }} €</td>
-                <td>{{ l.penalite > 0 ? (l.penalite + ' €') : '-' }}</td>
+                <td class="fw-bold text-primary">{{ l.montantTotal }} DT</td>
+                <td>{{ l.penalite > 0 ? (l.penalite + ' DT') : '-' }}</td>
                 <td>
                   <span class="badge" [ngClass]="{
                     'bg-info': l.statut === 'RESERVEE',

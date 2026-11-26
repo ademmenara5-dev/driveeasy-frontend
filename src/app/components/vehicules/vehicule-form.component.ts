@@ -66,7 +66,7 @@ import { ApiService } from '../../services/api.service';
             </div>
 
             <div class="col-md-4">
-              <label class="form-label fw-medium">Prix Journalier (€) *</label>
+              <label class="form-label fw-medium">Prix Journalier (DT) *</label>
               <input type="number" class="form-control" formControlName="prixJournalier" min="1" step="0.5"
                      [ngClass]="{'is-invalid': f['prixJournalier'].touched && f['prixJournalier'].invalid}">
               <div class="invalid-feedback">Le prix doit être strictement positif.</div>

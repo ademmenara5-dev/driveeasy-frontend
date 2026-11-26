@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -48,7 +48,7 @@ import { Vehicule } from '../../models/models';
             </select>
           </div>
           <div class="col-md-3">
-            <label class="form-label small fw-medium text-muted">Prix max / jour ({{ maxPrice }} €)</label>
+            <label class="form-label small fw-medium text-muted">Prix max / jour ({{ maxPrice }} DT)</label>
             <input type="range" class="form-range" min="50" max="300" step="10" [(ngModel)]="maxPrice" (change)="applyFilters()">
           </div>
           <div class="col-md-2 text-end">
@@ -84,7 +84,7 @@ import { Vehicule } from '../../models/models';
                   <span class="badge bg-light text-dark border">{{ v.immatriculation }}</span>
                 </div>
                 <div class="text-end">
-                  <span class="fs-4 fw-bold text-primary">{{ v.prixJournalier }} €</span>
+                  <span class="fs-4 fw-bold text-primary">{{ v.prixJournalier }} DT</span>
                   <small class="d-block text-muted">/ jour</small>
                 </div>
               </div>
@@ -135,7 +135,7 @@ export class VehiculesListComponent implements OnInit {
   selectedStatut = '';
   maxPrice = 300;
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadVehicules();
@@ -146,6 +146,7 @@ export class VehiculesListComponent implements OnInit {
       next: (list) => {
         this.vehicules = list;
         this.applyFilters();
+        this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
     });
